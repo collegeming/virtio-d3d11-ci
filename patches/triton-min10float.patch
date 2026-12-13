@@ -1,14 +1,14 @@
 diff --git a/thirdparty/triton/src/virtio/neptune/triton/tritonDxbc.c b/thirdparty/triton/src/virtio/neptune/triton/tritonDxbc.c
 --- a/thirdparty/triton/src/virtio/neptune/triton/tritonDxbc.c
 +++ b/thirdparty/triton/src/virtio/neptune/triton/tritonDxbc.c
-@@ -784,9 +784,12 @@ static UINT tritonCollectSigEntries(const void *pDdi, UINT cDdi, UINT stride,
+@@ -784,7 +784,10 @@ static UINT tritonCollectSigEntries(const void *pDdi, UINT cDdi, UINT stride,
          e->reg        = d.registerIdx;
          e->mask       = (UINT)(d.mask & 0x0Fu);
          e->compType   = d.componentType;
 -        e->minPrec    = d.minPrecision;
 +        /* D3D11_SB_OPERAND_MIN_PRECISION: 1 = min16float, 2 = min10float.
 +         * SPIR-V/DXVK only models 16-bit float here, so fold min10float onto
-+         * min16float instead of passing an unflagged precision through. */
++         * min16float instead of passing an unflagged precision downstream. */
 +        e->minPrec    = (d.minPrecision == 2u) ? 1u : d.minPrecision;
          e->stream     = 0;
          e->name       = NULL;
